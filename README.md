@@ -1,14 +1,22 @@
-# Travel itinerary planner · CSC309, Team 38
+# Travel itinerary planner · Which activity occupies 10:00?
 
-Two suggested stops can compete for the same hour. This course project combines a React itinerary editor, Flux stores and an Express API so a traveler can arrange venues into a daily plan, save it and return later.
+**University of Toronto · CSC309 · Team 38**. A React editor, Flux stores and an Express API share one travel plan. The interesting case is a change to a plan that is already open.
 
-## Trace a schedule change
+| Illustrative action | Expected result |
+| --- | --- |
+| Put a museum visit at 10:00. | One activity in the slot |
+| Choose a café for the same hour. | The café replaces the museum. |
+| Reopen the first saved plan. | Index zero is a valid selection. |
+| Receive an event for a deleted activity. | The current plan remains intact. |
 
-Choose a city and date, then place one activity at 10:00 and another in the same slot. [ItineraryStore](src/components/userpage/itinerary/ItineraryStore.js) replaces the existing entry for that hour. Reloading the first saved itinerary must keep index zero selected. A stale popover event for a deleted activity should leave the schedule untouched.
+Two boundaries matter here. The [itinerary store](src/components/userpage/itinerary/ItineraryStore.js) determines which edit is still meaningful. The server must separately decide which account can modify the plan. A correct screen is only one part of that guarantee.
 
 ## Offline check
 
 Run `node --test check-venues.cjs` with Node 18 or newer. The [venue adapter](src/server/venues.js) accepts an injected transport. The tests use fictional locations and make no external requests. Missing provider settings disable suggestions. The 2019 Foursquare contract is retained for study and has not been checked against a current provider.
+
+<details>
+<summary>Configure the historical app for isolated use</summary>
 
 ## Local development
 
@@ -18,6 +26,11 @@ The default database is `itinerary_local` on the loopback interface. Override it
 
 Keep the archive local and use synthetic accounts. Old dependencies, in-memory sessions and the legacy data model need review before any public use. The original phase notes describe historical demo accounts and workflows, with no guarantee those accounts exist locally.
 
+</details>
+
+<details>
+<summary>Original course notes and team workflow</summary>
+
 ## Course history
 
 * CSC309 - Programming on the Web
@@ -25,3 +38,5 @@ Keep the archive local and use synthetic accounts. Old dependencies, in-memory s
   * First time here? Take a look at the **[onboarding document](https://github.com/csc309-winter-2019/team38/wiki/Onboarding)**.
   * Check the **[Wiki](https://github.com/csc309-winter-2019/team38/wiki)**.
   * Track progress on the **[kanban board](https://github.com/csc309-winter-2019/team38/projects/2)**.
+
+</details>
