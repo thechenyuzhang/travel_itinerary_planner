@@ -37,9 +37,10 @@ class ItineraryStore extends EventEmitter {
         this.name = name
         this.location = location
         this.date = date
-        this.events = events
+        this.events = (events || []).map(event => ({ ...event }))
+        delete this.existingEvent
         this.id = _id
-        this.selected = action.value.selected || action.value.length
+        this.selected = action.value.selected == null ? action.value.length : action.value.selected
         this.emit('change')
         break
       }
@@ -66,6 +67,7 @@ class ItineraryStore extends EventEmitter {
 
       case ActionTypes.ITINERARY_EVENT_INFO_OPEN: {
         const existingEventIndex = findWithAttribute(this.events, 'id', action.value.id)
+        if (existingEventIndex === undefined) break
         this.events[existingEventIndex].anchorEl = action.value.anchorEl
         this.emit('change')
         break
@@ -73,6 +75,7 @@ class ItineraryStore extends EventEmitter {
 
       case ActionTypes.ITINERARY_EVENT_INFO_CLOSE: {
         const existingEventIndex = findWithAttribute(this.events, 'id', action.value.id)
+        if (existingEventIndex === undefined) break
         this.events[existingEventIndex].anchorEl = null
         this.emit('change')
         break

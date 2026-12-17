@@ -45,8 +45,8 @@ const postItinerary = (itinerary) => {
     .then((res) => ({ itinerary: res.itineraries[res.itineraries.length - 1], length: res.itineraries.length - 1, user: res })) // return last itinerary (most recently saved itinerary)
 }
 
-const getUser = (user) => {
-  return fetch(`/users/${user.username}/${user.password}`)
+const getUser = () => {
+  return fetch('/users/me')
     .then((res) => res.json())
     .catch((error) => console.log(error))
 }

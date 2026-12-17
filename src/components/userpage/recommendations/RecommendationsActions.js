@@ -2,7 +2,6 @@ import dispatcher from '../../../utils/Dispatcher'
 import ActionTypes from '../../../utils/ActionTypes'
 
 import traverse from 'traverse'
-import { foursquare } from '../../../utils/Utils'
 import groupedCategories from '../../../utils/GroupedCategories'
 
 const RecommendationsActions = {
@@ -12,7 +11,7 @@ const RecommendationsActions = {
     this.getRecommendationsFromFoursquare()
       .then(venues => {
         // this.formatVenues(venues) // For release
-        this.formatVenuesBasic(venues) // For testing
+        return this.formatVenuesBasic(venues) // For testing
           .then((formattedVenues) => {
             dispatcher.dispatch({
               type: ActionTypes.RECOMMENDATIONS_LOAD,
@@ -44,53 +43,22 @@ const RecommendationsActions = {
 
   // ///////////// FOURSQUARE API CALLS ///////////////
 
-  // You can do this 99500 times per day.
-  // *Fetches the initial 10 recommendations*
+  async requestVenues (params) {
+    const response = await fetch('/venues?' + new URLSearchParams(params))
+    if (!response.ok) throw new Error('Venue suggestions are unavailable')
+    return response.json()
+  },
+
   getRecommendationsFromFoursquare () {
-    const day = this.date
-    const city = this.city
-    const url = `https://api.foursquare.com/v2/venues/explore?client_id=${foursquare.client_id}&client_secret=${foursquare.client_secret}&v=20190320&limit=10&near=${city}&day=${day}&price=1,2,3,4`
-    return new Promise((resolve, reject) => {
-      fetch(url)
-        .then((result) => {
-          result.json().then(json => {
-            const items = json.response.groups[0].items
-            resolve(items.map(item => item.venue))
-          })
-        })
-        .catch((error) => reject(error))
-    })
+    return this.requestVenues({ near: this.city, day: this.date })
   },
 
-  // *Fetches 1 additional recommendation per call*
-  getOneRecommendationFromFoursquare (fetchedRecommendations) {
-    const day = this.date
-    const city = this.city
-    const url = `https://api.foursquare.com/v2/venues/explore?client_id=${foursquare.client_id}&client_secret=${foursquare.client_secret}&v=20190320&limit=1&offset=${fetchedRecommendations}&near=${city}&day=${day}&price=1,2,3,4`
-    return new Promise((resolve, reject) => {
-      fetch(url)
-        .then((result) => {
-          result.json().then(json => {
-            const items = json.response.groups[0].items
-            resolve(items.map(item => item.venue))
-          })
-        })
-        .catch((error) => reject(error))
-    })
+  getOneRecommendationFromFoursquare (offset) {
+    return this.requestVenues({ near: this.city, day: this.date, limit: 1, offset })
   },
 
-  // THIS IS A PREMIUM CALL. YOU CAN ONLY DO 50 PER DAY!!!!!
-  // *Fetches 1 venue's details per call*
-  getVenueDetailsFromFoursquare (venueId) {
-    const url = `https://api.foursquare.com/v2/venues/${venueId}/?client_id=${foursquare.client_id}&client_secret=${foursquare.client_secret}&v=20190320`
-    return new Promise((resolve, reject) => {
-      fetch(url)
-        .then((result) => {
-          result.json()
-            .then(json => resolve(json.response.venue))
-        })
-        .catch((error) => reject(error))
-    })
+  getVenueDetailsFromFoursquare (id) {
+    return this.requestVenues({ id })
   },
 
   // ///////////// CATEGORIZATION METHODS ///////////////

@@ -82,5 +82,12 @@ UserSchema.pre('save', function (next) {
 
 UserSchema.statics.encryptPassword = (password) => bcrypt.hashSync(password, 10)
 
+UserSchema.set('toJSON', {
+  transform: (_doc, result) => {
+    delete result.password
+    return result
+  }
+})
+
 const User = mongoose.model('User', UserSchema)
 module.exports = { User }
